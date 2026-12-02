@@ -33,6 +33,14 @@ from veeam_aiops.config import AppConfig, TargetConfig, load_config
 API_VERSION = "1.1-rev1"
 
 
+class _TokenEndpointAuth(httpx.Auth):
+    """Strip bearer auth from this login request without changing shared headers."""
+
+    def auth_flow(self, request: httpx.Request):
+        request.headers.pop("Authorization", None)
+        yield request
+
+
 def _seg(value: Any) -> str:
     """Percent-encode one URL *path segment* (agent-supplied ids).
 
@@ -116,6 +124,7 @@ class VeeamConnection:
             resp = self._client.post(
                 "/api/oauth2/token",
                 data=data,
+                auth=_TokenEndpointAuth(),
                 headers={"Content-Type": "application/x-www-form-urlencoded"},
             )
         except httpx.TimeoutException as exc:

@@ -11,8 +11,9 @@ The automated test suite remains mock-based. An independent operator ran the
 then **0.15.2**. The observations below come from
 [issue #2](https://github.com/AIops-tools/Veeam-AIops/issues/2); they do not
 validate every tool, the MCP + LLM path, writes, restore safety, or later
-releases. In particular, fixes added in 0.16.0 and after have not been
-retested in that environment in the issue thread.
+releases. Storage fixes added in 0.16.0 and after have not been
+retested in that environment in issue #2; the separate 0.20.0 authentication
+follow-up is recorded below.
 
 ### What the live run established
 
@@ -38,9 +39,25 @@ retested in that environment in the issue thread.
   failure.
 
 Separately, [issue #3](https://github.com/AIops-tools/Veeam-AIops/issues/3)
-reported an expired OAuth token in a persistent MCP server. The renewal fix
-released in 0.15.1 was checked against an HTTP stub, but the thread contains
-no live VBR confirmation of the fixed long-running MCP path.
+reported an expired OAuth token in a persistent MCP server. On **2026-11-30
+(Asia/Shanghai)**, [the reporter tested installed 0.20.0 directly from Python](https://github.com/AIops-tools/Veeam-AIops/issues/3#issuecomment-7263752469)
+against a real VBR endpoint, bypassing the MCP/LLM presentation layer. Forced
+proactive renewal passed. Forced reactive renewal (no local expiry deadline,
+deliberately invalid bearer) failed twice: the inherited bearer reached
+`/api/oauth2/token`, which returned 401. A diagnostic subclass stripping the
+header completed GET 401 → login 200 → retry 200. This did not test natural
+token expiry or deploy a production fix; the VBR version was not stated in
+that follow-up.
+
+The 0.20.1 fix strips Authorization only from the token request via
+HTTPX request authentication, preserving shared headers during renewal. Four
+regression cases use real HTTPX header merging with a rejecting MockTransport:
+reactive/proactive renewal crossed with successful/refused login. All four
+fail on the pre-fix code. Existing barrier-based concurrent renewal tests cover
+single-login deduplication. Two additional regression cases use a real local HTTP server and verify the
+absence of Authorization on token requests and the new bearer on retries.
+This fix is **not yet live-verified**;
+persistent MCP operation through natural token expiry remains unverified.
 
 ## What the mock suite guarantees
 

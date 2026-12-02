@@ -527,3 +527,56 @@ def test_a_login_that_times_out_is_flagged(monkeypatch):
         VeeamConnection(_target(monkeypatch))
     assert ei.value.timed_out is True
     assert "timed out" in str(ei.value)
+
+
+@pytest.mark.parametrize("proactive", [False, True])
+@pytest.mark.parametrize("login_status", [200, 401])
+def test_token_request_excludes_inherited_bearer(monkeypatch, proactive, login_status):
+    """Issue #3: VBR rejects token requests carrying an invalid bearer.
+
+    Keep real HTTPX header merging/auth processing; only replace the transport.
+    Both successful renewal and refused credentials must preserve shared headers
+    until a new token has actually been obtained.
+    """
+    real_client = httpx.Client
+    calls = []
+    tokens = 0
+
+    def server(request):
+        nonlocal tokens
+        auth = request.headers.get("Authorization")
+        calls.append((request.url.path, auth))
+        if request.url.path == "/api/oauth2/token":
+            tokens += 1
+            if auth is not None:
+                return httpx.Response(401, json={"error": "invalid bearer"})
+            if tokens > 1:
+                # Login must not temporarily remove the shared API bearer.
+                assert conn._client.headers["Authorization"] == "Bearer invalid-test-token"
+                if login_status != 200:
+                    return httpx.Response(login_status, json={"error": "credentials refused"})
+            return httpx.Response(200, json={"access_token": f"T{tokens}"})
+        assert request.url.path == "/api/v1/serverTime"
+        return httpx.Response(200 if auth == f"Bearer T{tokens}" else 401, json={"ok": True})
+
+    monkeypatch.setattr(httpx, "Client", lambda **kw: real_client(
+        **kw, transport=httpx.MockTransport(server)))
+    conn = VeeamConnection(_target(monkeypatch))
+    try:
+        assert conn.get("/api/v1/serverTime") == {"ok": True}
+        conn._client.headers["Authorization"] = "Bearer invalid-test-token"
+        conn._expires_at = 0.0 if proactive else None
+        if login_status == 200:
+            assert conn.get("/api/v1/serverTime") == {"ok": True}
+            assert calls[-1] == ("/api/v1/serverTime", "Bearer T2")
+        else:
+            with pytest.raises(VeeamApiError) as exc:
+                conn.get("/api/v1/serverTime")
+            assert exc.value.path == "/api/oauth2/token"
+            assert conn._client.headers["Authorization"] == "Bearer invalid-test-token"
+        assert tokens == 2
+        assert [auth for path, auth in calls if path == "/api/oauth2/token"] == [None, None]
+        assert sum(path == "/api/v1/serverTime" for path, _ in calls) == (
+            1 + (not proactive) + (login_status == 200))
+    finally:
+        conn.close()

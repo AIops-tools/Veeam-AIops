@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.20.1 — 2026-12-02
+
+### Fixed
+- OAuth token requests now exclude inherited bearer authentication. Reactive 401 renewal and proactive renewal no longer send the stale API token to the login endpoint; shared API headers remain intact until renewal succeeds (issue #3).
+
 ## v0.20.0 — 2026-10-30
 
 ### Security and observability (BREAKING)
