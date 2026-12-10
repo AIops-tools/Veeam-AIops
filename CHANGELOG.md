@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Recorded December 4/9 user validation with explicit environment and scope limits.
+
 ## v0.20.1 — 2026-12-02
 
 ### Fixed

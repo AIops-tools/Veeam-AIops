@@ -56,7 +56,8 @@ reactive/proactive renewal crossed with successful/refused login. All four
 fail on the pre-fix code. Existing barrier-based concurrent renewal tests cover
 single-login deduplication. Two additional regression cases use a real local HTTP server and verify the
 absence of Authorization on token requests and the new bearer on retries.
-This fix is **not yet live-verified**;
+Initial status before the December 4 reporter validation below: this fix was
+**not yet live-verified**;
 persistent MCP operation through natural token expiry remains unverified.
 
 ## What the mock suite guarantees
@@ -202,3 +203,14 @@ remains **partial live validation**.
 ## Governance hardening — local synthetic verification (2026-10-30)
 
 The shared governance tests exercise a durable `pending` row before a write, refusal when the audit DB cannot persist that row, a visible pending row after finalization failure, explicit reconciliation to `unknown`, async/preview parity, result minimization, and metadata-only telemetry with `AIOPS_WORKFLOW_ID`. The tests use a temporary SQLite DB and synthetic tools; they do not claim a new live upstream write was performed. Existing audit rows and rotated archives from earlier releases are not automatically scrubbed. A pending intent from another process is never auto-reconciled. On POSIX the rotation/intent lock spans processes; on Windows it currently protects only threads in this process.
+
+## Published renewal fix confirmed — 2026-12-10
+
+[Reporter confirmation](https://github.com/AIops-tools/Veeam-AIops/issues/3#issuecomment-7553054920)
+records December 4 direct Python tests of published 0.20.1 on a real VBR:
+baseline GET 200, forced proactive renewal with a different bearer and GET
+200, and invalid-bearer GET 401 → one successful renewal → one retry → 200.
+No diagnostic subclass or in-memory patch was used. The controlled 0.20.0
+reactive failure no longer reproduces. This is installed-package live
+validation, not an LLM/chat workflow or natural-expiry/persistent-production
+MCP validation. The VBR version was not specified in this follow-up.
