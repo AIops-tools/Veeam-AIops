@@ -214,3 +214,10 @@ No diagnostic subclass or in-memory patch was used. The controlled 0.20.0
 reactive failure no longer reproduces. This is installed-package live
 validation, not an LLM/chat workflow or natural-expiry/persistent-production
 MCP validation. The VBR version was not specified in this follow-up.
+
+
+## Reporter follow-up — scoped ranking, 0.20.1
+
+[Reporter account](https://github.com/AIops-tools/Veeam-AIops/issues/2#issuecomment-7604893862), December 10: backup-only and backup-plus-repository CLI scopes at concurrency 1 completed in 9.872 and 11.157 seconds. Both reported 126 total backups, one in scope and scanned, and three objects; accounting agreed within those scopes. JSON stdout and completion progress on stderr were observed; progress is not a slow-request heartbeat. The summary renderer displayed SCOPED without PARTIAL.
+
+The historical 5 MiB recovery is audit evidence, not a fresh recovery test. The historical owner lookup returned 404 after 98.852 seconds; the examined current source chain had 77 objects and 102 files with no such reference. This does not prove estate-wide deletion. Probe accepted REST 1.3-rev2; current serverInfo returned 403, so build 13.1.1.18 remains historical. Concurrency above one, repository-only and wider comparisons, genuine PARTIAL, natural timeouts and MCP/LLM presentation remain untested. These are reporter-supplied observations, not an independent run.

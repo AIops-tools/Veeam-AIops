@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Recorded reporter-scoped 0.20.1 ranking checks and distinguished historical owner audit evidence from fresh recovery testing.
+
 - Recorded December 4/9 user validation with explicit environment and scope limits.
 
 ## v0.20.1 — 2026-12-02
