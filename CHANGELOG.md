@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.20.2 — 2026-12-12
 
 - Recorded reporter-scoped 0.20.1 ranking checks and distinguished historical owner audit evidence from fresh recovery testing.
 
