@@ -221,3 +221,35 @@ MCP validation. The VBR version was not specified in this follow-up.
 [Reporter account](https://github.com/AIops-tools/Veeam-AIops/issues/2#issuecomment-7604893862), December 10: backup-only and backup-plus-repository CLI scopes at concurrency 1 completed in 9.872 and 11.157 seconds. Both reported 126 total backups, one in scope and scanned, and three objects; accounting agreed within those scopes. JSON stdout and completion progress on stderr were observed; progress is not a slow-request heartbeat. The summary renderer displayed SCOPED without PARTIAL.
 
 The historical 5 MiB recovery is audit evidence, not a fresh recovery test. The historical owner lookup returned 404 after 98.852 seconds; the examined current source chain had 77 objects and 102 files with no such reference. This does not prove estate-wide deletion. Probe accepted REST 1.3-rev2; current serverInfo returned 403, so build 13.1.1.18 remains historical. Concurrency above one, repository-only and wider comparisons, genuine PARTIAL, natural timeouts and MCP/LLM presentation remain untested. These are reporter-supplied observations, not an independent run.
+
+## December 16 feedback and empty-catalog hardening
+
+[Reporter](https://github.com/AIops-tools/Veeam-AIops/issues/2#issuecomment-7747934858),
+0.20.2: bounded MCP sequential/concurrent accounting agreed. Repository-only
+selection with a real scan cap produced SCOPED and PARTIAL; complete selected
+scans omitted PARTIAL. A single-backup CLI run preserved JSON stdout and
+completion progress on stderr. These do not establish periodic heartbeat,
+stress/estate-wide coverage, natural timeouts, fresh owner recovery or current
+server build. No multi-model/Trace acceptance is claimed.
+
+Two multi-backup CLI attempts and a separate direct observation saw an empty
+collection while persistent MCP reads succeeded. Later revision comparisons
+did not reproduce it. The upstream cause remains unknown; no CLI, revision,
+permission or session cause is established.
+
+Local hardening rejects malformed collection envelopes instead of converting
+them to empty arrays. A ranking's well-formed empty catalog is re-read once
+with the same connection, revision and parameters. Recovery is exposed via
+catalogRead (and CLI stderr), not hidden; repeated emptiness raises a distinct
+diagnostic without calculating totals. Valid empty ordinary list reads remain
+valid. This is client hardening, not a proven fix for the live intermittent
+behavior. Regression fakes reproduce malformed/empty response classes; the
+reporter did not supply a raw failing envelope.
+
+Shape basis: [Veeam Backups API](https://helpcenter.veeam.com/references/vbr/13/rest/1.3-rev3/tag/Backups/index.html)
+defines the data array and pagination. No new revision is selected by this change.
+
+A real local HTTP server regression also exercises transient empty, repeated
+empty and malformed catalog bodies through VeeamConnection, checking identical
+GET parameters/revision. CLI tests verify valid JSON with recovery warnings on
+stderr and exit 1 for unrecoverable catalog reads. This is not live VBR evidence.

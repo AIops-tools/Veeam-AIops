@@ -39,6 +39,7 @@ from typing import Any
 from veeam_aiops.connection import VeeamApiError, _seg
 from veeam_aiops.governance import opt_str
 from veeam_aiops.ops import _backup_files as bf
+from veeam_aiops.ops._paging import IncompleteCollection
 from veeam_aiops.ops._revision import negotiate
 
 MAX_LIMIT = 500
@@ -321,6 +322,25 @@ def storage_ranking(
         backups = [backups]
     session = bf.Session(conn, negotiate(conn))
     every = session.all("/api/v1/backups")
+    catalog_read = {"attempts": 1, "initiallyEmpty": not every, "warning": None}
+    if not every:
+        # One bounded GET re-observation, same connection/revision/parameters.
+        # No forced re-login, credential changes or revision fallback.
+        every = session.all("/api/v1/backups")
+        catalog_read["attempts"] = 2
+        if not every:
+            raise IncompleteCollection(
+                "/api/v1/backups: two valid empty catalog reads with REST revision "
+                f"{session.negotiated['revision']}; no ranking was calculated. "
+                "The cause is not established: the account may see no backups, or "
+                "the service may be returning an intermittent empty collection. "
+                "Compare the same target/identity/revision and capture sanitized "
+                "HTTP status, response shape and pagination metadata."
+            )
+        catalog_read["warning"] = (
+            "Initial catalog was empty; one identical read returned backups. "
+            "This is a separate observation, not a consistent snapshot or a root-cause diagnosis."
+        )
     in_scope = _select(session, every, backups, repository)
     scanned = in_scope[:max_backups]
     tally = _Tally()
@@ -333,6 +353,7 @@ def storage_ranking(
     scoped = backups is not None or repository is not None
     return {
         "objects": ranked,
+        "catalogRead": catalog_read,
         "returned": len(ranked),
         "limit": limit,
         "truncated": len(ordered) > limit,

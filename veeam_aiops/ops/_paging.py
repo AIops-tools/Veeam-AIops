@@ -38,12 +38,16 @@ class IncompleteCollection(ValueError):  # noqa: N818 — teaching error, reads 
     """
 
 
-def _items(data: Any) -> list:
-    if isinstance(data, dict):
-        items = data.get("data", [])
-    else:
-        items = data
-    return list(items) if isinstance(items, list) else []
+def _items(data: Any, path: str) -> list[dict]:
+    items = data.get("data") if isinstance(data, dict) else data
+    if not isinstance(items, list) or any(not isinstance(item, dict) for item in items):
+        raise IncompleteCollection(
+            f"{path}: malformed collection response (expected data array or bare array "
+            "of objects). Refusing to interpret an unreadable collection as empty. "
+            "Capture HTTP status, content type and response shape without credentials "
+            "or business payloads; compare the same target, identity and REST revision."
+        )
+    return list(items)
 
 
 def _total(data: Any) -> int | None:
@@ -90,7 +94,7 @@ def _collect(
         if headers:
             kwargs["headers"] = headers
         data = conn.get(path, **kwargs)
-        batch = _items(data)
+        batch = _items(data, path)
         total = _total(data)
         fresh = [item for item in batch if _key(item) not in seen]
         seen.update(_key(item) for item in fresh)

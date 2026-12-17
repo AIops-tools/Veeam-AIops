@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.20.3 — 2026-12-17
+
+- Reject malformed collections instead of reporting empty results. Ranking re-observes an empty catalog once with identical request context, exposes recovered observations and gives a distinct diagnostic for repeated emptiness; upstream root cause remains unconfirmed.
+- Recorded scoped MCP concurrency, repository-only PARTIAL and CLI output validation; multi-backup CLI anomaly remains open.
+
 ## v0.20.2 — 2026-12-12
 
 - Recorded reporter-scoped 0.20.1 ranking checks and distinguished historical owner audit evidence from fresh recovery testing.

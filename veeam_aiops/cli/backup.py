@@ -124,6 +124,8 @@ def backup_ranking(
         progress=lambda done, total, label: err.print(
             f"[dim]scanned {done}/{total} backups ({escape(label)})[/]", highlight=False),
     )
+    if out.get("catalogRead", {}).get("warning"):
+        err.print(out["catalogRead"]["warning"], markup=False)
     if as_json:
         console.print_json(json.dumps(out))
         return

@@ -206,9 +206,10 @@ def _filter_check(session: bf.Session) -> str:
         data = session.get("/api/v1/restorePoints",
                            params={"backupObjectIdFilter": str(uuid.uuid4()), "skip": 0,
                                    "limit": 1})
+        items = _items(data, "/api/v1/restorePoints")
     except Exception:  # noqa: BLE001 — cannot tell; treated as not proven honoured
         return "unknown"
-    return "ignored" if _items(data) else "honoured"
+    return "ignored" if items else "honoured"
 
 
 def _restore_points(session: bf.Session, object_ids: set[str], name: str,
