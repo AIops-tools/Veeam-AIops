@@ -22,23 +22,25 @@ coverage of every Veeam operation.
 - **CLI** (`veeam-aiops ...`): `init`, `overview`, `job list/get/start/stop/retry/enable/disable`, `restore list-points/start`, `repository list/get/state`, `session list/get/log/stop`, `backup list/objects/usage/ranking`, `diagnose job-failures/repo-capacity`, `infra servers/proxies`, `secret set/list/rm/migrate/rotate-password`, `doctor`, `mcp`.
 - **MCP server** (`veeam-aiops mcp` or `veeam-aiops-mcp`): **27 tools** (19 read, 8 write), every one wrapped with the bundled `@governed_tool` harness.
 - **Diagnostics / RCA** (read-only): `diagnose job-failures` triages recent job sessions — flags every Failed/Warning run and categorizes the likely cause (repository full, source/guest unreachable, credential/VSS failure, retry exhaustion), citing the session result + matched error substring; `diagnose repo-capacity` flags repositories under the free-space thresholds (<15% warn, <10% critical). Both cite the measured number that tripped each finding, worst-first.
-- **Encrypted credentials**: passwords live in an encrypted store `~/.veeam-aiops/secrets.enc` (Fernet + scrypt) — **never plaintext on disk**. Unlock with a master password from `VEEAM_AIOPS_MASTER_PASSWORD` (MCP/CI) or an interactive prompt (CLI).
+- **Encrypted credentials**: passwords live in an encrypted store `~/.veeam-aiops/secrets.enc` (Fernet + scrypt) for credentials created with `init` / `secret set`. Unlock with a master password from `VEEAM_AIOPS_MASTER_PASSWORD` (MCP/CI) or an interactive prompt (CLI).
 - **Reversibility**: write ops with a clean inverse (job start/stop/retry, enable/disable) record an inverse undo descriptor; the irreversible VM restore declares none and is tagged `high` risk.
 - **Async sessions**: Veeam jobs and restores run as sessions — poll progress with `session list` / `session get` / `session log` (the runaway budget guard prevents poll loops from running away).
 
 ## What this tool does, and does not, decide
 
 It delivers Veeam Backup & Replication operations — reads and writes —
-accurately and efficiently, and records every one of them. It does **not**
+through the mandatory governance path. It does **not**
 decide whether a write is allowed to happen. That is the agent's judgement, or
 the permission of the Veeam account you connect it with: give that account a
 read-only or restricted role on the VBR server and the writes fail at the
 server — the place that actually owns the permission.
 
-So there is no read-only switch, no policy file, no approval gate to configure.
-The one thing the tool guarantees is that nothing is silent: **every call, over
-MCP and over the CLI alike, lands an audit row** in `~/.veeam-aiops/audit.db`,
-and reversible writes still capture their before-state and record an inverse.
+Authorization is decided by the calling agent/client and enforced by VBR account
+permissions. The harness enforces audit intent, budgets and applicable undo; it
+does not grant approval. MCP provides dry-run without the CLI's interactive
+confirmation. Real writes need a durable pending audit intent before dispatch;
+reads/previews warn if their audit cannot be persisted. Reversible writes
+capture prior state and record an inverse where supported.
 
 > Each tool declares a `risk_level`, kept in agreement with its `[READ]`/`[WRITE]`
 > documentation tag by a test, and carried into the audit row as a descriptive
@@ -98,7 +100,7 @@ targets:
     host: 10.0.0.20
     username: "DOMAIN\\backup-admin"
     port: 9419
-    verify_ssl: false          # self-signed lab certs only
+    verify_ssl: true           # verify the VBR certificate by default
     timeout: 30                # seconds per request; raise for large estates
 ```
 
@@ -113,17 +115,13 @@ targets:
 > (`timedOut`) with this advice rather than silently left out. Scope the ranking
 > (`--backup`, `--repository`) when you need part of the estate quickly.
 
-For non-interactive use (MCP server, CI, cron) export the master password so the
-store can be unlocked without a prompt:
-
-```bash
-export VEEAM_AIOPS_MASTER_PASSWORD='your-master-password'
-```
-
-> **Where that password then lives**: an exported variable is readable by
-> every process this shell starts and is recorded by shell history. On a
-> shared or long-lived host, prefer the interactive prompt, or inject it from
-> a secret manager for the life of the one command that needs it.
+For non-interactive use, supply `VEEAM_AIOPS_MASTER_PASSWORD` through your
+client/deployment's supported runtime secret injection or process environment.
+The package reads this value; it does not implement a secret-manager integration.
+Avoid putting a literal master password in client JSON, shell history, tracked
+files or logs. Client configs/backups may store it in plaintext independently
+of the encrypted target-password store. See the
+[setup guide](skills/veeam-aiops/references/setup-guide.md) for the launch example.
 
 ### Managing secrets
 
@@ -132,7 +130,7 @@ veeam-aiops secret set vbr-lab            # prompts hidden for the password
 veeam-aiops secret list                   # names only, values never shown
 veeam-aiops secret rm vbr-lab
 veeam-aiops secret rotate-password        # re-encrypt under a new master password
-veeam-aiops secret migrate                # import a legacy plaintext .env, then deletes it
+veeam-aiops secret migrate                # import legacy plaintext .env, then archives it
 ```
 
 Migrating from an old `~/.veeam-aiops/.env` (legacy `VEEAM_<TARGET>_PASSWORD`
@@ -142,13 +140,13 @@ deprecation warning) for a smooth transition.
 
 ## Audit & safety
 
-All operations are logged to a local SQLite audit DB under `~/.veeam-aiops/`
-(relocatable via `VEEAM_AIOPS_HOME`) — the harness **records**, it does not
-authorize. Every call, over MCP and the CLI alike, lands an audit row; the
+All operations enter the local governance/audit path under `~/.veeam-aiops/`
+(relocatable via `VEEAM_AIOPS_HOME`). Real writes require durable pending intent;
+reads/previews warn on audit failure. Authorization remains external; the
 token/runaway budget guard is a safety backstop (not an authorization gate) that
 stops a stuck agent from burning unbounded calls, and each row carries a
 descriptive risk tier that gates nothing. Destructive CLI commands (`job stop`,
-`restore start`) require double confirmation and support `--dry-run`.
+`session stop`, `restore start`) require double confirmation and support `--dry-run`.
 API-returned text is run through a prompt-injection sanitizer.
 
 ## Contributing & feature requests

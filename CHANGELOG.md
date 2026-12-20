@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.20.5 — 2026-12-20
+
+- Remove the inline master-password MCP example; document runtime injection, plaintext client-config risks, encrypted-store limits and TLS verification defaults. Clarify doctor --skip-auth, CLI/MCP authorization boundaries, durable-write versus best-effort read audit, and optional local telemetry. Governance implementation is unchanged.
+
 ## v0.20.4 — 2026-12-20
 
 - MCP dictionary failure/unknown outcomes now set protocol isError=true after governance records their original error/unknown audit status. CLI/Python payloads and nested per-item observations are preserved.

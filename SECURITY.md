@@ -16,13 +16,15 @@ reports.
 ## Security Design
 
 ### Credential Management
-- Per-target passwords live in `~/.veeam-aiops/.env` (chmod 600), never in
-  `config.yaml` and never in source. Variable pattern:
-  `VEEAM_<TARGET_NAME_UPPER>_PASSWORD`.
-- Passwords are exchanged for a short-lived OAuth2 bearer token at connect time;
-  the token is held only in memory (side-stored by connection id, never set as
-  an attribute on the HTTP client). Secrets are never logged or echoed; the
-  config file holds only host, port, username, and TLS settings.
+- `init` / `secret set` store target passwords encrypted in
+  `~/.veeam-aiops/secrets.enc` (Fernet + scrypt, mode 600). The package persists
+  salt/ciphertext, not the master password. Legacy plaintext environment/.env
+  input remains supported for migration and is outside that storage guarantee.
+- Supply the master password through the deployment's supported runtime secret
+  injection. Do not embed it in MCP client JSON, tracked files or shared logs;
+  client configs/backups can persist plaintext independently of the encrypted store.
+- Target login uses a short-lived OAuth bearer held by the HTTP client in memory.
+  Config YAML stores connection metadata, not target passwords or master keys.
 
 ### Governed Operations
 Every MCP tool runs through the bundled `@governed_tool` harness
@@ -54,8 +56,9 @@ through a `sanitize()` truncate + control-character strip before reaching the
 agent.
 
 ### Network Scope
-No webhooks, no telemetry, no outbound calls beyond the configured Veeam B&R
-REST API endpoint. No post-install scripts or background services.
+Runtime REST calls target configured VBR endpoints. Installation resolves packages
+from package registries. No webhooks, post-install scripts or installed background
+services. Optional metadata-only local logging is described below.
 
 ## Static Analysis
 

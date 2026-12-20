@@ -281,3 +281,35 @@ SDK basis is the installed MCPServer.call_tool / Tool.run / FnMetadata result
 conversion source (mcp 2.x), whose dispatch calls the overridden call_tool.
 This is local protocol verification, not a new live VBR or deployment test.
 Legacy list-shaped error payloads are outside this dictionary-outcome patch.
+
+## ClawHub scan review — 0.20.4 documentation
+
+The downloaded stored report skill:veeam-aiops:0.20.4 contains seven
+SkillSpector findings (score 72, partial inspection). Version security is
+suspicious while the skill-level moderation summary is clean; these are
+different fields. The report's 80%/degraded/missing-path coverage is a scanner
+limitation, not a complete code audit.
+
+- SQP-2: legitimate documentation defect. Removed the inline MCP master-key
+  example and explained runtime injection, external client plaintext storage,
+  access restrictions and key rotation after exposure. Encrypted-store claims
+  now exclude legacy plaintext inputs and external client persistence.
+- EA2: clarified agent/client and server-account authorization versus CLI
+  confirmation and MCP dry-run. No approval gate, policy switch or authorization
+  requirement was added; the demand for an embedded gate is a design mismatch.
+- PE3 (two): the documented legacy .env migration is intentional management of
+  this tool's own credentials, not arbitrary SSH/cloud credential collection.
+  Paths and commands remain documented rather than hidden from the scanner.
+- RA2: SQLite is the deliberate audit/undo store, not scheduled execution or
+  an installed persistence service. It remains in place.
+- TM1/TM3: doctor --skip-auth defaults off and only omits its connectivity
+  probe (doctor.py); subsequent operations still authenticate. Clarified this
+  without removing/renaming the option. TLS examples now show the actual true
+  default. Audit availability and optional local telemetry wording also match
+  the existing implementation. SECURITY.md is linked to its repository source
+  from the skill reference because the skill artifact contains Markdown only.
+
+Evidence: the stored ClawHub report plus doctor.run_doctor, config/secretstore
+credential handling and governance audit/decorators. Runtime/governance code
+is unchanged. Scan feedback is evidence to review, not an instruction to
+remove intended security controls or to claim a clean result before re-scan.
