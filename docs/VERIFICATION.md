@@ -313,3 +313,49 @@ Evidence: the stored ClawHub report plus doctor.run_doctor, config/secretstore
 credential handling and governance audit/decorators. Runtime/governance code
 is unchanged. Scan feedback is evidence to review, not an instruction to
 remove intended security controls or to claim a clean result before re-scan.
+
+
+## ClawHub 0.20.5 publication and final re-scan — 2026-12-20
+
+Documentation release v0.20.5 is source commit
+`aea4a82413984458bca31bb8a3b1e72c3b2fb047`. No runtime or governance source
+files changed. All five published skill files and all eleven bundle files were
+checked against their published SHA-256 hashes and match the reviewed checkout.
+ClawHub skill Latest points to 0.20.5; bundle 0.20.5 has source tag v0.20.5,
+the matching source commit, and clean artifact-only verification.
+
+Two scans must be distinguished:
+
+- Automatic scan, checkedAt 1797752001904: ClawScan benign/clean, medium
+  confidence. SkillSpector 2.13.7 still returned six static matches (PE3 twice,
+  TM1 twice, TM3 twice), rated suspicious/60. SQP-2, EA2 and RA2 from 0.20.4
+  were absent. The extra TM matches refer to the newly added explanation of
+  the same unchanged doctor option; they are not new runtime behavior.
+- Explicit re-scan `w179kpr870903654xv5estedm58mfh1x`, completed
+  2026-12-20T07:35:28.583Z, succeeded with `writtenBack: true`. A.I.G 0.2.2
+  added T09, "Destructive MCP operations lack an enforced confirmation gate";
+  ClawScan therefore returned suspicious, medium confidence. SkillSpector's
+  same six static matches remained. This later written-back result supersedes
+  the automatic clean verdict; do not report the version as fully clean.
+
+T09 describes the documented existing capability boundary: write-enabled MCP
+calls do not inherit the CLI confirmation interaction. It is a design mismatch
+with this scanner's demanded embedded approval gate, not evidence of credential
+theft or permission bypass. Agent/client authorization and VBR account
+permissions remain responsible for authorization, with mandatory audit/budget/
+outcome/undo safeguards unchanged. The scanner's operational risk should not
+be dismissed as nonexistent; a write-enabled client must make that authorization
+decision. No hidden gate, credential migration removal, option renaming or audit
+removal was introduced to suppress findings.
+
+Both reports are partial (four of five components, 80%, degraded tool-misuse
+analysis). They are document/artifact scan results, not complete package or
+live-VBR security verification. The final suspicious status remains unresolved
+without a platform review or a separately approved design change.
+
+Validation: 521 repository tests, Ruff, Bandit (0 Medium+), and all five handbook
+gates passed. Fresh installs outside the checkout from the local wheel and
+PyPI 0.20.5 each passed 26 protocol/catalog tests with imports from site-packages.
+PyPI /simple served the wheel before main was pushed. GitHub PyPI and MCP
+Registry publication workflows completed successfully. No new live VBR test is
+claimed.
