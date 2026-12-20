@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.20.4 — 2026-12-20
+
+- MCP dictionary failure/unknown outcomes now set protocol isError=true after governance records their original error/unknown audit status. CLI/Python payloads and nested per-item observations are preserved.
+- Recorded bounded 0.20.3 live ranking success and repeated-empty rejection; the intermittent upstream empty-catalog cause remains unconfirmed.
+
 ## v0.20.3 — 2026-12-17
 
 - Reject malformed collections instead of reporting empty results. Ranking re-observes an empty catalog once with identical request context, exposes recovered observations and gives a distinct diagnostic for repeated emptiness; upstream root cause remains unconfirmed.

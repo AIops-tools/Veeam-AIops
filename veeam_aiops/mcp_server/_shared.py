@@ -20,12 +20,12 @@ from pathlib import Path
 from typing import Any, Optional
 
 import httpx
-from mcp.server import MCPServer
 
 from veeam_aiops import __version__
 from veeam_aiops.config import load_config
 from veeam_aiops.connection import ConnectionManager, VeeamApiError
 from veeam_aiops.governance import mark_unknown, sanitize
+from veeam_aiops.mcp_server._protocol import OutcomeMCPServer
 
 logger = logging.getLogger(__name__)
 
@@ -105,7 +105,7 @@ def tool_errors(shape: str = "dict") -> Callable:
     return decorator
 
 
-mcp = MCPServer(
+mcp = OutcomeMCPServer(
     "veeam-aiops",
     version=__version__,
     instructions=(

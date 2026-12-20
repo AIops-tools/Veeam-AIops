@@ -163,3 +163,9 @@ a recovered result is a separate observation, not a consistent snapshot. Two
 empty reads abort ranking with diagnostic guidance. Malformed collection bodies
 are errors, never empty inventories. CLI warnings use stderr, preserving JSON
 stdout. This does not establish why the live intermittent catalog was empty.
+
+MCP top-level dictionary errors and outcomeUnknown=true now set isError=true.
+Read the preserved payload to distinguish a confirmed error from an unknown
+outcome; an unknown write is not safe to blindly retry. Nested per-item error
+observations do not fail an otherwise successful envelope. The intermittent
+upstream empty-catalog cause remains unconfirmed.

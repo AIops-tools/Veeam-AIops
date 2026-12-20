@@ -253,3 +253,31 @@ A real local HTTP server regression also exercises transient empty, repeated
 empty and malformed catalog bodies through VeeamConnection, checking identical
 GET parameters/revision. CLI tests verify valid JSON with recovery warnings on
 stderr and exit 1 for unrecoverable catalog reads. This is not live VBR evidence.
+
+## MCP envelope correction — 2026-12-20
+
+[Reporter 0.20.3 results](https://github.com/AIops-tools/Veeam-AIops/issues/2#issuecomment-7826282014):
+installed-package CLI concurrency 1/2 and MCP agreed on the selected complete
+scope/accounting, with valid JSON stdout, stderr progress, no truncation or
+unreadable backups/timeouts. Successful calls used one nonempty catalog read.
+MCP also rejected two valid empty reads without calculating totals, but its
+protocol envelope incorrectly said isError=false. No failing raw REST envelope
+was captured. No live recovered-catalog warning was observed; successful
+separate calls do not establish cause or resolution of the intermittent empty
+catalog. No full-estate/snapshot/benchmark or induced-failure claim is made.
+
+The server adapter now runs the governed tool once, then uses the SDK's normal
+result conversion and marks top-level dictionary error/outcomeUnknown as MCP
+failure. Content is retained; nested error observations and null error fields
+do not become top-level failures. Direct CLI/Python returns are unchanged, and
+vended governance is not modified. Ordinary error versus unknown remains in
+the payload and audit, despite both using protocol isError=true.
+
+Tests check aliased isError, body and SQLite audit state for failure, unknown
+(including unknown without an error key), success and nested observations.
+Actual stdio ClientSession/server subprocess round trips verify success/failure
+flags and audit outcomes. Failure regressions fail on the previous adapter.
+SDK basis is the installed MCPServer.call_tool / Tool.run / FnMetadata result
+conversion source (mcp 2.x), whose dispatch calls the overridden call_tool.
+This is local protocol verification, not a new live VBR or deployment test.
+Legacy list-shaped error payloads are outside this dictionary-outcome patch.
