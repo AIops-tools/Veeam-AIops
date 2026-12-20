@@ -359,3 +359,16 @@ PyPI 0.20.5 each passed 26 protocol/catalog tests with imports from site-package
 PyPI /simple served the wheel before main was pushed. GitHub PyPI and MCP
 Registry publication workflows completed successfully. No new live VBR test is
 claimed.
+
+
+### ClawHub review request submitted — 2026-12-20
+
+Submitted [openclaw/clawhub#5328](https://github.com/openclaw/clawhub/issues/5328)
+for exact skill version 0.20.5 after the completed rescan above. The request
+provides immutable source links and artifact/scan identifiers for PE3 and
+TM1/TM3 review, and separately asks for a policy judgment on T09 without
+denying destructive-operation risk. See [the evidence](CLAWHUB-APPEAL-0.20.5.md).
+The issue was read back by ID and verified open at submission with the intended
+body. No approval or clearance is claimed. The two targeted evidence suites
+(test_doctor.py and test_secretstore.py) passed 22 tests; no runtime/governance
+code or published artifact was changed for this appeal.

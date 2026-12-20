@@ -1,5 +1,7 @@
 # ClawHub 0.20.5 scan review request
 
+Submitted on 2026-12-20 as [openclaw/clawhub#5328](https://github.com/openclaw/clawhub/issues/5328). Submission is not a moderation decision; the latest verified scan remains suspicious.
+
 Please manually review the remaining findings for **@zw008/veeam-aiops 0.20.5**, after a completed owner-requested rescan. This request separates apparent static false positives from an explicit MCP authorization-policy question. We are not requesting a blanket allowlist or concealment of destructive capabilities.
 
 ## Exact artifact and scan
