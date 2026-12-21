@@ -13,8 +13,9 @@ external dependencies beyond `httpx` and the MCP SDK. Coverage is not yet full
 coverage of every Veeam operation.
 
 > **Verification status**: the test suite is mock-based; selected CLI/REST reads
-> were validated against Veeam B&R 13.1.1.18. MCP lifecycle, writes, restore
-> safety, and later releases remain unverified on a live server. See
+> were validated against Veeam B&R 13.1.1.18; selected later CLI and MCP
+> ranking cases also have scoped reporter live coverage. MCP lifecycle, writes,
+> restore safety and the 0.20.4 protocol fix lack new live verification. See
 > [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## What works
