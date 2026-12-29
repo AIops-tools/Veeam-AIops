@@ -168,3 +168,24 @@ Read the preserved payload to distinguish a confirmed error from an unknown
 outcome; an unknown write is not safe to blindly retry. Nested per-item error
 observations do not fail an otherwise successful envelope. The intermittent
 upstream empty-catalog cause remains unconfirmed.
+
+## Sensitive credential input
+
+`veeam-aiops secret set <target>` keeps the existing hidden terminal prompt.
+For automation, provide the credential through redirected standard input:
+
+```bash
+veeam-aiops secret set primary --stdin < /protected/path/credential.txt
+```
+
+Inject `VEEAM_AIOPS_MASTER_PASSWORD` through your existing runtime secret mechanism when
+running noninteractively; stdin carries the target credential, not the master
+password. Input is bounded to 65,536 characters and removes exactly one final
+LF or CRLF, preserving all other whitespace. Protect and manage any source
+file separately. Python text-stream decoding can normalize source line endings.
+`--value` remains compatible but warns on stderr because a
+command-line value can appear in shell history or process listings.
+
+The store encrypts `secrets.enc`; this does not erase legacy `.env`/`.env.migrated`,
+client-configuration files, backups, or other plaintext copies. Review and
+remove those copies under your own retention procedure after verification.
