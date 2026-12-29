@@ -11,7 +11,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "veeam-aiops==0.20.7",
+        "veeam-aiops==0.20.8",
         "veeam-aiops-mcp"
       ]
     }

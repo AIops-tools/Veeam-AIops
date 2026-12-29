@@ -160,13 +160,14 @@ def test_request_empty_body_returns_empty_dict(monkeypatch):
 
 
 @pytest.mark.unit
-def test_request_non_json_body_returns_empty_dict(monkeypatch):
+def test_request_non_json_body_raises(monkeypatch):
     _install_client(
         monkeypatch,
         request_fn=lambda m, p, **k: _Resp(200, payload="raise", content=b"<html>"),
     )
     conn = VeeamConnection(_target(monkeypatch))
-    assert conn.get("/api/v1/jobs") == {}
+    with pytest.raises(VeeamApiError):
+        conn.get("/api/v1/jobs")
 
 
 @pytest.mark.unit
