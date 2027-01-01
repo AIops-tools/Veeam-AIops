@@ -1,10 +1,37 @@
 # Live verification status
 
+## Reporter follow-up on storage ranking — v0.20.8 (2026-12-29 UTC)
+
+The [operator's report](https://github.com/AIops-tools/Veeam-AIops/issues/2#issuecomment-8196419701)
+covers bounded read-only checks. The operator verified the persistent MCP
+server version through initialization and ran the installed CLI outside the
+checkout with the same service identity, environment and target configuration.
+
+| Pass | CLI at concurrency 1 and 2 | HTTPS MCP | What this establishes |
+|---|---|---|---|
+| First | Each run withheld ranking totals after two well-formed but empty catalog responses. | A separate call succeeded. | The calls cannot establish parity or explain the empty responses. |
+| Second | Both runs succeeded with JSON on stdout and progress on stderr. | Succeeded. | The selected scope, complete object results, accounting and negotiated REST revision matched across all three calls. No truncation, unreadable backups or timeouts were reported. |
+
+Every successful ranking reported `catalogRead.attempts=1`,
+`initiallyEmpty=false` and `warning=null`. A controlled read against a
+nonexistent target returned `isError=true` through the deployed MCP server.
+Two live cases remain unverified.
+
+- A ranking that encounters two empty catalog reads on MCP should return
+  `isError=true` and the diagnostic without totals.
+- A ranking that recovers on the second read should report
+  `attempts=2`, `initiallyEmpty=true` and a warning.
+
+The intermittent empty response remains unexplained. These separate
+observations do not establish an atomic snapshot, full-estate coverage,
+benchmark results or a current VBR build. The operator did not inject faults,
+force timeouts or restart services during the ranking checks.
+
 ## Response integrity — v0.20.8 (2026-12-29)
 
 Reject empty, null or undecodable JSON reads with an explicit API error. Keep legitimate empty write acknowledgements. Route malformed nonempty write responses through the existing uncertain-outcome path.
 
-Local regressions in `tests/test_response_integrity.py` exercise HTTPX response decoding with a mock transport. No new live deployment verification is claimed. These checks cover the tested paths and do not validate every upstream response schema.
+Local regressions in `tests/test_response_integrity.py` exercise HTTPX response decoding with a mock transport. The operator's ranking checks above did not exercise malformed JSON or lost write responses. The local checks cover the tested paths and do not validate every upstream response schema.
 
 References include [HTTP 204 semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.5), [JSON syntax](https://www.rfc-editor.org/rfc/rfc8259.html#section-2). The decision to require data for a JSON read is a client contract.
 
@@ -19,9 +46,9 @@ The automated test suite remains mock-based. An independent operator ran the
 then **0.15.2**. The observations below come from
 [issue #2](https://github.com/AIops-tools/Veeam-AIops/issues/2); they do not
 validate every tool, the MCP + LLM path, writes, restore safety, or later
-releases. Storage fixes added in 0.16.0 and after have not been
-retested in that environment in issue #2; the separate 0.20.0 authentication
-follow-up is recorded below.
+releases. Later reports in issue #2 cover selected ranking paths through
+0.20.8. Their scope and limitations are recorded separately from the original
+storage checks and the authentication follow-up in issue #3.
 
 ### What the live run established
 
